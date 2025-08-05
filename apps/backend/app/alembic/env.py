@@ -6,12 +6,10 @@ from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 
 from alembic import context
-
-# Load environment variables
-load_dotenv()
+from app.core.config import settings
 
 # Import your models here
-from app.models import User  # SQLModel 모델 import
+from app.models import *  # SQLModel 모델 import
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -22,7 +20,8 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 # Override the sqlalchemy.url with environment variable
-postgres_url = os.getenv("POSTGRES_URL")
+postgres_url = settings.POSTGRES_URL
+
 if postgres_url:
     config.set_main_option("sqlalchemy.url", postgres_url)
 
@@ -50,6 +49,7 @@ def run_migrations_offline() -> None:
 
     """
     url = config.get_main_option("sqlalchemy.url")
+    
     context.configure(
         url=url,
         target_metadata=target_metadata,
@@ -73,6 +73,8 @@ def run_migrations_online() -> None:
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
     )
+
+    print(f"connectable: {connectable}")
 
     with connectable.connect() as connection:
         context.configure(

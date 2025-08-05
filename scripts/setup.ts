@@ -1,8 +1,8 @@
 import { exec } from "node:child_process";
 import { promises as fs } from "node:fs";
 import { promisify } from "node:util";
-import readline from "node:readline";
-import path from "node:path";
+import * as readline from "node:readline";
+import * as path from "node:path";
 const execAsync = promisify(exec);
 
 function question(query: string): Promise<string> {
@@ -107,6 +107,12 @@ async function getBackendURL(): Promise<string> {
   return backendURL || "http://localhost:8000";
 }
 
+async function getOpenAIAPIKey(): Promise<string> {
+  console.log("Step 4: OpenAI API Key Configuration");
+  const openAIAPIKey = await question("Enter your OpenAI API Key: ");
+  return openAIAPIKey;
+}
+
 async function writeEnvFile(envVars: Record<string, string>) {
   console.log("Step 4: Writing environment variables to .env files");
   const envContent = Object.entries(envVars)
@@ -123,12 +129,13 @@ async function main() {
   const POSTGRES_URL = await getPostgresURL();
   const projectInfo = await getProjectInfo();
   const BACKEND_URL = await getBackendURL();
-
+  const OPENAI_API_KEY = await getOpenAIAPIKey();
   await writeEnvFile({
     POSTGRES_URL,
     PROJECT_NAME: projectInfo.name,
     PROJECT_DESCRIPTION: projectInfo.description,
     BACKEND_URL,
+    OPENAI_API_KEY,
   });
 
   console.log("🎉 Setup completed successfully!");
@@ -141,6 +148,7 @@ async function main() {
   console.log(`- PROJECT_NAME: ${projectInfo.name}`);
   console.log(`- PROJECT_DESCRIPTION: ${projectInfo.description}`);
   console.log(`- BACKEND_URL: ${BACKEND_URL}`);
+  console.log(`- OPENAI_API_KEY: ${OPENAI_API_KEY}`);
 }
 
 main().catch(console.error);
